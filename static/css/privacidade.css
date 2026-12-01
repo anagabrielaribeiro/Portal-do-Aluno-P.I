@@ -70,8 +70,33 @@ button:hover {
 .popup-caixa {
     background: #fff;
     border-radius: 12px;
-    padding: 24px;
-    max-width: 400px;
+    padding: 20px;
+    max-width: 420px;
+    width: 90%;            
+    max-height: 85vh;     
+    overflow-y: auto;      
+    font-size: 14px;       
+}
+
+.popup-caixa h3 {
+    margin-top: 0;
+    font-size: 18px;
+}
+
+.popup-caixa p {
+    margin: 8px 0;
+}
+
+/* lista dos dados obrigatórios (fica recolhida dentro do <details>) */
+.popup-caixa ul {
+    margin: 8px 0;
+    padding-left: 20px;
+    font-size: 13px;
+}
+
+.popup-caixa summary {
+    cursor: pointer;
+    font-weight: bold;
 }
 
 .form-exportar { display: flex; gap: 8px; align-items: center; }
