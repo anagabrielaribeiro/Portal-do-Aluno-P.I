@@ -4,6 +4,7 @@ from autenticacao.views import obter_ip
 from .models import Aluno
 from django.db import transaction
 from django.template.response import TemplateResponse
+from django.core.mail import send_mail  
 
 
 # ferramente interna da instituição usa pra criar, editar e gerecianr dados
@@ -63,7 +64,14 @@ class AlunoAdmin(admin.ModelAdmin):
             }
             return TemplateResponse(request, 'admin/alunos/confirmar_anonimizacao.html', contexto)        
         
-        # só anonimiza se tiver a segunda confirmação aplica a anonimização
+         # guarda o e-mail ANTES de anonimizar, porque o anonimizar() apaga o e-mail do usuário
+        email_aluno = aluno.usuario.email
+
+        # pega o pedido pendente só para citar o protocolo no e-mail (pode não existir)
+        pedido = aluno.solicitacoes_exclusao.filter(status='pendente').first()
+        texto_protocolo = f' (protocolo {pedido.id})' if pedido else ''
+
+        # só anonimiza se tiver a segunda confirmação 
         with transaction.atomic():
             aluno.anonimizar()    
 
@@ -74,7 +82,30 @@ class AlunoAdmin(admin.ModelAdmin):
                 ip_origem= obter_ip(request),
                 detalhes= f'Aluno id {aluno.pk} anonimizado'
             )
+        
+        enviado = False
+        if email_aluno:
+            try:
+                send_mail(
+                    subject='Pedido de exclusão de dados concluído',
+                    message=(
+                        f'Seu pedido de exclusão{texto_protocolo} foi concluído. '
+                        'Seus dados pessoais foram removidos. '
+                        'Por obrigação legal, mantemos apenas registros acadêmicos e '
+                        'financeiros, sem identificação. Este é o último e-mail que '
+                        'enviaremos para este endereço, que foi removido dos nossos registros.'
+                    ),
+                    from_email=None,               # usa o DEFAULT_FROM_EMAIL do settings
+                    recipient_list=[email_aluno],  # o e-mail guardado 
+                )
+                enviado = True
+            except Exception:
+                pass
 
-        self.message_user(request, 'Aluno anonimizado com sucesso', messages.SUCCESS)
+        if enviado:
+            self.message_user(request, 'Aluno anonimizado e e-mail de aviso enviado', messages.SUCCESS)
+        else:
+            self.message_user(request, 'Aluno anonimizado, mas o e-mail de aviso NÃO foi enviado', messages.WARNING)
+
 
 admin.site.register(Aluno, AlunoAdmin)
