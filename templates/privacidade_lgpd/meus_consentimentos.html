@@ -17,12 +17,15 @@
         Lei Geral de Proteção de Dados (LGPD).
     </p>
 
-    <p>Os dados abaixo são tratados por obrigação legal ou para a execução da sua matrícula, e não dependem do seu aceite:</p>
-    <ul>
-      {% for d in obrigatorios %}
-      <li>{{ d.campo }} ({{ d.base_legal }})</li>
-      {% endfor %}
-    </ul>
+    <p>Alguns dados são tratados por obrigação legal ou para a execução da sua matrícula, e não dependem do seu aceite.</p>
+    <details>
+      <summary>Ver quais dados são esses</summary>
+      <ul>
+        {% for d in obrigatorios %}
+        <li>{{ d.campo }} ({{ d.base_legal }})</li>
+        {% endfor %}
+      </ul>
+    </details>
 
     <p>Os usos abaixo são opcionais. Marque só os que você autoriza. Se não marcar nenhum, o portal continua funcionando normalmente.</p>
     <form method="post" action="{% url 'aceitar_termos' %}">
@@ -73,7 +76,8 @@
     <table class="tabela-consentimentos">
       <tr>
         <th>Finalidade</th>
-        <th>Aceito em</th>
+        
+        <th>Registrado em</th>
         <th>Versão</th>
         <th>Status</th>
         <th>Ação</th>
@@ -86,12 +90,16 @@
         <td>
           {% if c.data_revogacao %}
             <span class="status-revogado">Revogado em {{ c.data_revogacao|date:"d/m/Y" }}</span>
-          {% else %}
+          {% elif c.aceito %}
+            {# aceito e ainda valendo #}
             <span class="status-ativo">Ativo</span>
+          {% else %}
+            {# o aluno não marcou essa caixa no pop-up, então nunca foi aceito #}
+            <span class="status-revogado">Não aceito</span>
           {% endif %}
         </td>
         <td>
-          {% if not c.data_revogacao %}
+          {% if c.aceito %}
           <form method="post" action="{% url 'revogar_consentimento' c.id %}">
             {% csrf_token %}
             <button type="submit" class="btn-revogar">Revogar</button>
